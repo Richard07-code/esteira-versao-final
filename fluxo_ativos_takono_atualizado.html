@@ -1,0 +1,718 @@
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxo Horizontal de Processos - Takono Ferro e Aço</title>
+
+    <!-- FIREBASE SDKs -->
+    <script type="module">
+        import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import {getFirestore, doc, setDoc, getDoc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import {getAnalytics} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfBQaAlV40rLo_5t9ugWKxljfiUf1y89c",
+            authDomain: "takono-b6c6b.firebaseapp.com",
+            projectId: "takono-b6c6b",
+            storageBucket: "takono-b6c6b.firebasestorage.app",
+            messagingSenderId: "158567252588",
+            appId: "1:158567252588:web:a34f66d19a29963d16ce49",
+            measurementId: "G-275VX39W5X"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        getAnalytics(app);
+
+        // Disponibiliza o Firestore globalmente para o script do sistema
+        window.db = getFirestore(app);
+        window.doc = doc;
+        window.setDoc = setDoc;
+        window.getDoc = getDoc;
+    </script>
+
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #ff6b00;
+            --accent-hover: #e05e00;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-bottom: 5px solid var(--accent-color);
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            margin: 0 0 5px 0;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* Painel */
+        .panel {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .panel-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .panel-header-flex h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            border: none;
+            padding: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.15);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            height: 60px;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-share {
+            background-color: #0d9488;
+            color: white;
+        }
+
+        .btn-share:hover {
+            background-color: #0f766e;
+        }
+
+        .btn-save-file {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-save-file:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1e293b;
+        }
+
+        .btn-delete {
+            background-color: #dc2626;
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-edit {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-duplicate {
+            background-color: #d97706;
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-duplicate:hover {
+            background-color: #b45309;
+        }
+
+        .btn-edit:hover {
+            background-color: #334155;
+        }
+
+        .btn-delete:hover {
+            background-color: #b91c1c;
+        }
+
+        .lane-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .step-header-actions {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Estrutura Horizontal das Raias de Processos */
+        .process-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .process-lane {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-left: 6px solid var(--accent-color);
+        }
+
+        .lane-title {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .steps-horizontal {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .step-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 6px;
+            padding: 15px;
+            min-width: 240px;
+            max-width: 280px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .step-box h4 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+        }
+
+        .step-box p {
+            margin: 3px 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .step-box p strong {
+            color: var(--text-main);
+        }
+
+        .step-desc {
+            margin-top: 8px !important;
+            padding-top: 6px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.75rem !important;
+            color: #475569 !important;
+            font-style: italic;
+        }
+
+        .step-arrow {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>TAKONO FERRO E AÇO</h1>
+            <H3>FS CONSULTORIA</H3>
+            <p>Esteiras Horizontais de Processos Relacionados ao Ativo Imobilizado</p>
+        </header>
+
+        <!-- Painel de Controle -->
+        <div class="panel" id="painelGerenciamento">
+            <h2 id="formTitle">Adicionar Ação à Esteira Horizontal</h2>
+            <form id="formPasso">
+                <input type="hidden" id="editEtapaId" value="">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="linhaSelect">Escolha o Processo / Linha</label>
+                        <select id="linhaSelect" required=""></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tituloPasso">Nome da Ação</label>
+                        <input type="text" id="tituloPasso" placeholder="Ex: Cadastro no Sistema" required="">
+                    </div>
+                    <div class="form-group">
+                        <label for="respPasso">Responsável</label>
+                        <input type="text" id="respPasso" placeholder="Ex: Contabilidade" required="">
+                    </div>
+                    <div class="form-group">
+                        <label for="topPasso">Sistema / TOP</label>
+                        <input type="text" id="topPasso" placeholder="Ex: TOP 502" required="">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="descPasso">Detalhamento / Descritivo Opcional</label>
+                        <textarea id="descPasso"
+                            placeholder="Adicione instruções, observações ou detalhes importantes desta etapa..."></textarea>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <button type="submit" class="btn" id="btnSalvar">+ Adicionar na Esteira</button>
+                    <button type="button" class="btn" id="btnCancelar"
+                        style="background-color: rgb(100, 116, 139); display: none;"
+                        onclick="cancelarEdicao()">Cancelar</button>
+                    <button type="button" class="btn btn-secondary" onclick="adicionarNovaLinha()">+ Adicionar Nova Raia
+                        de Processo</button>
+                    <button type="button" class="btn btn-save-file" onclick="salvarArquivoAtualizado()">💾 Salvar e
+                        Baixar Código Atualizado</button>
+                    <button type="button" class="btn btn-share" onclick="salvarArquivoLeitura()"
+                        style="margin-left: auto;">🔒 Gerar Versão Só Leitura</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Visualizador Horizontal -->
+        <div class="panel">
+            <div class="panel-header-flex">
+                <h2 id="tituloPainelVisualizacao">Esteiras de Fluxo Operacional</h2>
+            </div>
+            <div class="process-container" id="containerProcessos"></div>
+        </div>
+
+        <footer>
+            Takono Ferro e Aço © 2026 - Gestão de Processos
+        </footer>
+    </div>
+
+    <script>
+        // Dados iniciais de fallback caso o banco esteja vazio
+        let processosData = [{"id": 1, "nome": "1. AQUISIÇÃO DE IMOVEIS", "etapas": [{"id": 1786030185367, "titulo": "Aquisição de imoveis para locação ", "resp": "Iara", "top": "TOP 2129", "desc": "TOP Atualiza o financeiro (Cria despesa), atualiza contabilidade e atualiza o BEM\nNaturezas - 2.03.01.001 COMPRA DE TERRENO\n                    2.03.01.002 COMPRA DE EDIFICIO OU GALPÃO\nProdutos - 17409 IMOVEL\n                   17410 TERRENO"}]}, {"id": 1786030405034, "nome": "2. AQUISIÇÃO DE MAQUINAS E EQUIPAMENTOS", "etapas": [{"id": 1786030641874, "titulo": "Aquisição de maquinas para operação", "resp": "Italo", "top": "00000", "desc": "1 - Negociação com fornecedor\n2 - Passagem da demanda para financeiro(caso de adiantamento) ou fiscal"}, {"id": 1786031034833, "titulo": "Lançamento da nota", "resp": "Portaria fiscal", "top": "TOP 2105", "desc": "TOP Atualiza o financeiro(cria despesa), atualiza contabilidade e atualiza o BEM.\nNATUREZA - 2.03.02.001 COMPRA DE MAQUINAS.\nGRUPO DE PRODUTOS 200401 - MAQUINAS E EQUIPAMENTOS.\n"}]}, {"id": 1786031078103, "nome": "3. AQUISIÇÃO DE VEICULOS", "etapas": [{"id": 1786031498843, "titulo": "AQUISIÇÃO DE VEICULOS PRÓPRIOS", "resp": "Italo", "top": "0000", "desc": "1- NEGOCIAÇÃO COM FORNECEDOR.\n2 -  PASSAGEM DE DEMANDA PARA O FINANCEIRO(SE HOUVER ADIANTAMENTO) OU PARA O FISCAL."}, {"id": 1786031767696, "titulo": "LANÇAMENTO DA NOTA ", "resp": "PORTARIA FISCAL", "top": "TOP 2105", "desc": "TOP ATUALIZA O FINANCEIRO(CRIA DESPESA), ATUALIZA CONTABILIDADE E ATUALIZA O BEM.\nNATUREZA - 2.03.03.001 COMPRA DE VEICULOS\nGRUPO DE PRODUTOS 200405 VEICULOS"}]}, {"id": 1786042143703, "nome": "4. AQUISIÇÃO DE COMPUTADORES E PERIFERICOS", "etapas": [{"id": 1786042144426, "titulo": "AQUISIÇÃO DE COMPUTADORES E PERIFERICOS", "resp": "T.I", "top": "2001", "desc": "1- NEGOCIAÇÃO COM FORNECEDOR.\n2 -  LANÇAMENTO DO PEDIDO.\n3 - INFORMAR NUMERO DE ID PATRIMONIO"}, {"id": 1786042144406, "titulo": "LANÇAMENTO DA NOTA ", "resp": "PORTARIA FISCAL", "top": "TOP 2157", "desc": "TOP atualiza o financeiro (cria despesa), atualiza a contabilidade e atualiza o bem.\nNATUREZA - 2.03.04.001 COMPRA DE COMPUTADORES\n                     2.03.04.002 COMPRA DE DISPOSITIVOS\nGRUPO DE PRODUTOS 200402 COMPUTADORES E PERIFERICOS\nLANÇAR NUMERO DE ID PATRIMONIO."}]}, {"id": 1786044574970, "nome": "5. VENDAS DE IMOVEIS", "etapas": [{"id": 1786044575515, "titulo": "VENDAS IMOVEIS", "resp": "Iara", "top": "TOP 3236", "desc": "TOP Atualiza o financeiro (Cria receita), atualiza contabilidade e atualiza o BEM\nNaturezas - 1.02.03.003 VENDA DE IMOBILIZADO IMOVEIS TERRENOS\n                    1.02.03.004 VENDA DE IMOBILIZADO IMOVEIS EDIFICIO\nProdutos - 17409 IMOVEL\n                   17410 TERRENO"}]}, {"id": 1786044954981, "nome": "6. VENDAS DE MAQUINAS E EQUIPAMENTOS", "etapas": [{"id": 1786044955210, "titulo": "VENDAS DE MAQUINAS PARA OPERAÇÃO", "resp": "Italo", "top": "00000", "desc": "1 - Negociação com cliente\n2 - Passagem da demanda para financeiro(caso de adiantamento) ou fiscal"}, {"id": 1786044955443, "titulo": "Lançamento da nota", "resp": "Portaria fiscal", "top": "TOP 3208", "desc": "TOP Atualiza o financeiro(cria receita), atualiza contabilidade e atualiza o BEM.\nNATUREZA - 1.02.03.005 VENDAS DE IMOBILIZADO MAQUINAS E EQUIP\nGRUPO DE PRODUTOS 200401 - MAQUINAS E EQUIPAMENTOS.\n"}]}, {"id": 1786045149263, "nome": "7. VENDAS DE VEICULOS", "etapas": [{"id": 1786045149425, "titulo": "VENDAS DE VEICULOS PRÓPRIOS", "resp": "Italo", "top": "0000", "desc": "1- NEGOCIAÇÃO COM CLIENTE.\n2 -  PASSAGEM DE DEMANDA PARA O FINANCEIRO(SE HOUVER ADIANTAMENTO) OU PARA O FISCAL."}, {"id": 1786045150202, "titulo": "LANÇAMENTO DA NOTA ", "resp": "PORTARIA FISCAL", "top": "TOP 3208", "desc": "TOP atualiza o financeiro (cria receita), atualiza a contabilidade e atualiza o bem.\nNATUREZA - 1.02.03.006 VENDAS DE IMOBILIZADO VEICULOS\nGRUPO DE PRODUTOS 200405 VEICULOS"}]}, {"id": 1786045961588, "nome": "8. BAIXA DE COMPUTADORES E PERIFERICOS", "etapas": [{"id": 1786045961638, "titulo": "BAIXA DE COMPUTADORES E PERIFERICOS", "resp": "T.I", "top": "3164", "desc": "1 -  LANÇAMENTO DO PEDIDO.\n2 - INFORMAR NUMERO DE ID PATRIMONIO"}, {"id": 1786045961748, "titulo": "LANÇAMENTO DA NOTA", "resp": "PORTARIA FISCAL", "top": "TOP 3211", "desc": "TOP atualiza a contabilidade e atualiza o bem.\nNATUREZA - 2.03.04.001 COMPRA DE COMPUTADORES\n                     2.03.04.002 COMPRA DE DISPOSITIVOS\nGRUPO DE PRODUTOS 200402 COMPUTADORES E PERIFERICOS\nLANÇAR NUMERO DE ID PATRIMONIO."}]}];
+
+        const modoLeitura = false;
+
+        if (modoLeitura) {
+            document.getElementById('painelGerenciamento').style.display = 'none';
+            document.getElementById('tituloPainelVisualizacao').innerText = "Painel Oficial Homologado - Takono Ferro e Aço";
+        }
+
+        // --- INTEGRAÇÃO COM FIREBASE FIRESTORE ---
+        async function salvarDadosNoBanco() {
+            try {
+                if (window.db) {
+                    await window.setDoc(window.doc(window.db, "takono_config", "processos"), {
+                        lista: processosData
+                    });
+                    console.log("Salvo no Firebase com sucesso!");
+                }
+            } catch (e) {
+                console.error("Erro ao salvar no Firebase: ", e);
+            }
+        }
+
+        async function carregarDadosDoBanco() {
+            try {
+                if (window.db) {
+                    const docSnap = await window.getDoc(window.doc(window.db, "takono_config", "processos"));
+                    if (docSnap.exists()) {
+                        processosData = docSnap.data().lista;
+                        console.log("Dados carregados do Firebase!");
+                    } else {
+                        // Se não existir, salva os dados padrão iniciais no banco
+                        await salvarDadosNoBanco();
+                    }
+                }
+            } catch (e) {
+                console.error("Erro ao carregar do Firebase, usando localStorage: ", e);
+                processosData = JSON.parse(localStorage.getItem('takono_dados_salvos')) || processosData;
+            }
+            renderizarProcessos();
+        }
+
+        function salvarDadosLocalmente() {
+            localStorage.setItem('takono_dados_salvos', JSON.stringify(processosData));
+            salvarDadosNoBanco(); // Salva automaticamente na nuvem
+        }
+
+        function renderizarProcessos() {
+            const container = document.getElementById('containerProcessos');
+            const select = document.getElementById('linhaSelect');
+            container.innerHTML = '';
+            if (select) select.innerHTML = '';
+
+            processosData.forEach(linha => {
+                if (select) {
+                    const option = document.createElement('option');
+                    option.value = linha.id;
+                    option.innerText = linha.nome;
+                    select.appendChild(option);
+                }
+
+                const laneDiv = document.createElement('div');
+                laneDiv.className = 'process-lane';
+
+                let botoesLinha = !modoLeitura ? `
+                    <div class="lane-actions">
+                        <button class="btn-edit" onclick="editarNomeLinha(${linha.id})">Editar Título</button>
+                        <button class="btn-duplicate" onclick="duplicarLinha(${linha.id})">Duplicar Linha</button>
+                        <button class="btn-delete" onclick="removerLinha(${linha.id})">Excluir Linha</button>
+                    </div>
+                ` : '';
+
+                let tituloHTML = `
+                    <div class="lane-title">
+                        <span>${linha.nome}</span>
+                        ${botoesLinha}
+                    </div>
+                `;
+
+                let stepsHTML = `<div class="steps-horizontal">`;
+
+                linha.etapas.forEach((etapa, index) => {
+                    let descHTML = etapa.desc ? `<p class="step-desc"><strong>Obs:</strong> ${etapa.desc}</p>` : '';
+                    let botoesAcao = !modoLeitura ? `
+                        <div class="step-header-actions">
+                            <button class="btn-edit" onclick="prepararEdicao(${linha.id}, ${etapa.id})">Editar</button>
+                            <button class="btn-duplicate" onclick="duplicarEtapa(${linha.id}, ${etapa.id})">Copiar</button>
+                            <button class="btn-delete" onclick="removerEtapa(${linha.id}, ${etapa.id})">Excluir</button>
+                        </div>
+                    ` : '';
+
+                    stepsHTML += `
+                        <div class="step-box">
+                            ${botoesAcao}
+                            <h4>${etapa.titulo}</h4>
+                            <p><strong>Resp:</strong> ${etapa.resp}</p>
+                            <p><strong>Sistema:</strong> ${etapa.top}</p>
+                            ${descHTML}
+                        </div>
+                    `;
+                    if (index < linha.etapas.length - 1) {
+                        stepsHTML += `<div class="step-arrow">&gt;</div>`;
+                    }
+                });
+
+                stepsHTML += `</div>`;
+                laneDiv.innerHTML = tituloHTML + stepsHTML;
+                container.appendChild(laneDiv);
+            });
+        }
+
+        function adicionarNovaLinha() {
+            const nomeProcesso = prompt("Digite o nome da nova Raia de Processo (Ex: 3. PROCESSO DE MANUTENÇÃO):");
+            if (nomeProcesso && nomeProcesso.trim() !== "") {
+                const novaLinha = {
+                    id: Date.now(),
+                    nome: nomeProcesso.trim().toUpperCase(),
+                    etapas: []
+                };
+                processosData.push(novaLinha);
+                salvarDadosLocalmente();
+                renderizarProcessos();
+            }
+        }
+
+        function duplicarLinha(linhaId) {
+            const linhaOriginal = processosData.find(l => l.id === linhaId);
+            if (linhaOriginal) {
+                const novaLinha = {
+                    id: Date.now(),
+                    nome: `${linhaOriginal.nome} (CÓPIA)`,
+                    etapas: linhaOriginal.etapas.map(etapa => ({
+                        ...etapa,
+                        id: Date.now() + Math.floor(Math.random() * 1000)
+                    }))
+                };
+                processosData.push(novaLinha);
+                salvarDadosLocalmente();
+                renderizarProcessos();
+            }
+        }
+
+        function duplicarEtapa(linhaId, etapaId) {
+            const linha = processosData.find(l => l.id === linhaId);
+            if (linha) {
+                const etapaOriginal = linha.etapas.find(e => e.id === etapaId);
+                if (etapaOriginal) {
+                    const novaEtapa = {
+                        ...etapaOriginal,
+                        id: Date.now(),
+                        titulo: `${etapaOriginal.titulo} (CÓPIA)`
+                    };
+                    linha.etapas.push(novaEtapa);
+                    salvarDadosLocalmente();
+                    renderizarProcessos();
+                }
+            }
+        }
+
+        function editarNomeLinha(linhaId) {
+            const linhaAlvo = processosData.find(l => l.id === linhaId);
+            if (linhaAlvo) {
+                const novoNome = prompt("Digite o novo nome para esta Raia de Processo:", linhaAlvo.nome);
+                if (novoNome && novoNome.trim() !== "") {
+                    linhaAlvo.nome = novoNome.trim().toUpperCase();
+                    salvarDadosLocalmente();
+                    renderizarProcessos();
+                }
+            }
+        }
+
+        const formPasso = document.getElementById('formPasso');
+        if (formPasso) {
+            formPasso.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const linhaId = parseInt(document.getElementById('linhaSelect').value);
+                const editEtapaId = document.getElementById('editEtapaId').value;
+
+                const titulo = document.getElementById('tituloPasso').value;
+                const resp = document.getElementById('respPasso').value;
+                const top = document.getElementById('topPasso').value;
+                const desc = document.getElementById('descPasso').value;
+
+                const linhaAlvo = processosData.find(l => l.id === linhaId);
+
+                if (linhaAlvo) {
+                    if (editEtapaId) {
+                        const etapa = linhaAlvo.etapas.find(e => e.id == editEtapaId);
+                        if (etapa) {
+                            etapa.titulo = titulo;
+                            etapa.resp = resp;
+                            etapa.top = top;
+                            etapa.desc = desc;
+                        }
+                    } else {
+                        const novaEtapa = {
+                            id: Date.now(),
+                            titulo: titulo,
+                            resp: resp,
+                            top: top,
+                            desc: desc
+                        };
+                        linhaAlvo.etapas.push(novaEtapa);
+                    }
+                    salvarDadosLocalmente();
+                    renderizarProcessos();
+                    cancelarEdicao();
+                }
+            });
+        }
+
+        function prepararEdicao(linhaId, etapaId) {
+            const linha = processosData.find(l => l.id === linhaId);
+            const etapa = linha.etapas.find(e => e.id === etapaId);
+
+            if (etapa) {
+                document.getElementById('linhaSelect').value = linhaId;
+                document.getElementById('tituloPasso').value = etapa.titulo;
+                document.getElementById('respPasso').value = etapa.resp;
+                document.getElementById('topPasso').value = etapa.top;
+                document.getElementById('descPasso').value = etapa.desc || "";
+
+                document.getElementById('editEtapaId').value = etapa.id;
+                document.getElementById('formTitle').innerText = "Editar Ação da Esteira";
+                document.getElementById('btnSalvar').innerText = "Salvar Alterações";
+                document.getElementById('btnCancelar').style.display = "inline-block";
+
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('formPasso').reset();
+            document.getElementById('editEtapaId').value = "";
+            document.getElementById('formTitle').innerText = "Adicionar Ação à Esteira Horizontal";
+            document.getElementById('btnSalvar').innerText = "+ Adicionar na Esteira";
+            document.getElementById('btnCancelar').style.display = "none";
+        }
+
+        function removerEtapa(linhaId, etapaId) {
+            const linha = processosData.find(l => l.id === linhaId);
+            if (linha) {
+                linha.etapas = linha.etapas.filter(e => e.id !== etapaId);
+                salvarDadosLocalmente();
+                renderizarProcessos();
+            }
+        }
+
+        function removerLinha(linhaId) {
+            if (confirm('Deseja excluir todo este processo da esteira?')) {
+                processosData = processosData.filter(l => l.id !== linhaId);
+                salvarDadosLocalmente();
+                renderizarProcessos();
+            }
+        }
+
+        function salvarArquivoAtualizado() {
+            const dadosEmTexto = JSON.stringify(processosData);
+            let htmlCompleto = document.documentElement.outerHTML;
+
+            htmlCompleto = htmlCompleto.replace(
+                /let processosData = \[[\s\S]*?\];/,
+                `let processosData = ${dadosEmTexto};`
+            );
+
+            const blob = new Blob([htmlCompleto], {type: 'text/html;charset=utf-8'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'fluxo_ativos_takono_atualizado.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert("Arquivo atualizado baixado com sucesso!");
+        }
+
+        function salvarArquivoLeitura() {
+            const dadosEmTexto = JSON.stringify(processosData);
+            let htmlCompleto = document.documentElement.outerHTML;
+
+            htmlCompleto = htmlCompleto.replace(
+                /let processosData = \[[\s\S]*?\];/,
+                `let processosData = ${dadosEmTexto};`
+            );
+
+            htmlCompleto = htmlCompleto.replace(
+                /const modoLeitura = false;/,
+                `const modoLeitura = true;`
+            );
+
+            const blob = new Blob([htmlCompleto], {type: 'text/html;charset=utf-8'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'fluxo_ativos_takono_somente_leitura.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert("Versão somente leitura gerada e baixada com sucesso!");
+        }
+
+        // Aguarda um instante para o Firebase carregar e busca os dados no banco
+        setTimeout(carregarDadosDoBanco, 800);
+    </script>
+
+</body>
+
+</html>
